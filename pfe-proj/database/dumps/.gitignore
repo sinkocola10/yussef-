@@ -1,0 +1,3 @@
+# Ignore dump and log files; keep the directory in git
+*.dmp
+*.log

@@ -1,0 +1,48 @@
+================================================================================
+                         START HERE
+         Your First Steps in Understanding This Project
+================================================================================
+
+Welcome! If you have never seen this project before, this is the file to read.
+
+STEP 1: Understand what the project IS.
+  → Open PROJECT_GUIDE.txt and read Section 1 and Section 2.
+
+STEP 2: Understand the three folders.
+  This entire project is organized into three main folders:
+
+  frontend/   → The websites that users and admins see in their browser.
+                Contains two Next.js applications (TypeScript/React).
+
+  backend/    → The servers that process business logic.
+                Contains 6 Java/Spring Boot microservices, 1 Python/FastAPI
+                AI chatbot, and 1 Nginx gateway that routes traffic.
+
+  database/   → The database management scripts and backup files.
+                The actual database is Oracle 19c running on your computer.
+
+STEP 3: Understand the flow.
+  Everything follows this pattern:
+
+    USER (browser) → Gateway (Nginx) → Backend Service → Database
+                   ←                 ←                  ←
+
+  The user never talks directly to a backend service.
+  The Gateway is the "front door" — it sends each request to the right place.
+
+STEP 4: Know the key files at the root.
+  - docker-compose.yml  → Defines how ALL services run together in Docker
+  - Makefile             → Shortcuts: "make build-all", "make up", "make down"
+  - .env                 → Secret keys (API tokens, database passwords)
+  - PROJECT_GUIDE.txt    → The complete guide (read this next!)
+
+STEP 5: Pick a learning path.
+  If you want to understand the frontend first → go to frontend/README.txt
+  If you want to understand the backend first  → go to backend/README.txt
+  If you want to understand the database first → go to database/README.txt
+
+  Recommended order: PROJECT_GUIDE.txt → frontend → backend → database
+
+================================================================================
+                       GOOD LUCK! YOU'VE GOT THIS!
+================================================================================

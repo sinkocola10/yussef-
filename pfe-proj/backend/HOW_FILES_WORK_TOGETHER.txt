@@ -1,0 +1,137 @@
+================================================================================
+          HOW FILES WORK TOGETHER — Backend Services
+       Understanding the Spring Boot File Relationships
+================================================================================
+
+Every Java/Spring Boot microservice in this project follows the SAME pattern.
+Understanding one service means you understand them all.
+
+
+THE LAYERS (from top to bottom):
+================================================================================
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Controller  (receives HTTP requests, returns responses)     │
+  │  Example: AuthController.java                                │
+  │  Think of it as: the "waiter" taking your order              │
+  └──────────────────────┬───────────────────────────────────────┘
+                         │ calls
+  ┌──────────────────────▼───────────────────────────────────────┐
+  │  Service  (business logic — rules and calculations)          │
+  │  Example: AuthService.java                                   │
+  │  Think of it as: the "chef" preparing your food              │
+  └──────────────────────┬───────────────────────────────────────┘
+                         │ calls
+  ┌──────────────────────▼───────────────────────────────────────┐
+  │  Repository  (database queries — read/write data)            │
+  │  Example: UserRepository.java                                │
+  │  Think of it as: the "pantry worker" fetching ingredients    │
+  └──────────────────────┬───────────────────────────────────────┘
+                         │ maps to
+  ┌──────────────────────▼───────────────────────────────────────┐
+  │  Entity  (database table definition — the data shape)        │
+  │  Example: User.java                                          │
+  │  Think of it as: the "recipe card" describing each dish      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+HOW A REQUEST FLOWS THROUGH THE CODE:
+================================================================================
+
+  Example: GET /auth/me (get current user's profile)
+
+  1. JwtAuthFilter.java
+     FIRST, the security filter intercepts the request.
+     It reads the "Authorization: Bearer <token>" header.
+     JwtUtil.java validates the token and extracts the user ID.
+     If invalid → returns 401 Unauthorized.
+
+  2. SecurityConfig.java
+     Spring Boot checks if this URL requires authentication.
+     /auth/me is protected, so the user must be authenticated.
+
+  3. MeController.java
+     The controller method handles GET /auth/me.
+     It reads the user ID from the security context.
+
+  4. UserRepository.java
+     The controller (or service) calls userRepository.findById(userId).
+     Spring Boot automatically generates: SELECT * FROM users WHERE id = ?
+
+  5. User.java (Entity)
+     The database row is mapped to a User Java object.
+     Each column becomes a field: id, firstName, lastName, email, etc.
+
+  6. Response
+     The controller converts the User object to JSON and returns it.
+     The response travels back: Controller → Gateway → Browser.
+
+
+HOW FILES REFERENCE EACH OTHER:
+================================================================================
+
+  AuthController.java
+    ↓ uses
+  AuthService.java
+    ↓ uses
+  UserRepository.java (extends JpaRepository<User, Long>)
+    ↓ operates on
+  User.java (@Entity annotation tells JPA this is a database table)
+
+  JwtAuthFilter.java
+    ↓ uses
+  JwtUtil.java (validates tokens, extracts claims)
+
+  SecurityConfig.java
+    ↓ registers
+  JwtAuthFilter.java (added to the security filter chain)
+
+
+DTO vs ENTITY — WHAT'S THE DIFFERENCE?
+================================================================================
+
+  Entity (e.g., User.java)
+    - Represents a DATABASE TABLE
+    - Has @Entity annotation
+    - Contains ALL fields, including sensitive ones (password, etc.)
+    - Used internally by the service
+
+  DTO (e.g., LoginRequest.java, UserListDto.java)
+    - Represents a REQUEST or RESPONSE shape
+    - Does NOT map to a database table
+    - Contains only the fields needed for that specific operation
+    - Used for communication between frontend and backend
+
+  Example:
+    LoginRequest has: authenticator, password (what the user sends)
+    LoginResponse has: token, user (what the server returns)
+    User entity has: id, firstName, lastName, password, role, etc. (full table)
+
+
+APPLICATION.YML — THE CONFIGURATION FILE:
+================================================================================
+
+  Each service has src/main/resources/application.yml that configures:
+    - Server port
+    - Database connection URL and credentials
+    - JWT secret key
+    - JPA/Hibernate settings (auto-create tables, etc.)
+    - Logging levels
+
+
+POM.XML — THE DEPENDENCY FILE:
+================================================================================
+
+  Like package.json in JavaScript, pom.xml lists all Java libraries:
+    - Spring Boot (web framework)
+    - Spring Security (authentication)
+    - Spring Data JPA (database access)
+    - Oracle JDBC driver (database connection)
+    - JJWT (JWT token handling)
+    - Lombok (reduces boilerplate code)
+
+================================================================================
+   TIP: Once you understand how auth-service works, you understand the
+   pattern for ALL other Java services. They all follow the exact same
+   Controller → Service → Repository → Entity architecture.
+================================================================================

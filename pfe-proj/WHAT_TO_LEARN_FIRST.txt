@@ -1,0 +1,99 @@
+================================================================================
+                    WHAT TO LEARN FIRST
+          A Prioritized Checklist for Beginners
+================================================================================
+
+Use this as a checklist. Go through items in order. Check each box mentally
+when you feel comfortable with the concept.
+
+
+── PRIORITY 1: THE BASICS (understand these BEFORE touching code) ──
+
+[ ] What is an API? (a way for programs to talk over HTTP)
+[ ] What is a "request" and "response"? (browser asks, server answers)
+[ ] What is JSON? (a data format: {"name": "Ali", "balance": 5000})
+[ ] What is a JWT token? (a secure "pass" that proves who you are)
+[ ] What is Docker? (packages apps into containers that run anywhere)
+
+
+── PRIORITY 2: THE PROJECT STRUCTURE ──
+
+[ ] Read START_HERE.txt
+[ ] Read PROJECT_GUIDE.txt (Sections 1-3)
+[ ] Understand the 3 folders: frontend, backend, database
+[ ] Understand the data flow: Browser → Gateway → Service → Database
+
+
+── PRIORITY 3: THE FRONTEND ──
+
+[ ] Read frontend/README.txt
+[ ] Understand what Next.js is (a React framework)
+[ ] Look at a login page (frontend/user-app/src/app/login/page.tsx)
+[ ] Understand AuthContext.tsx (how the JWT token is stored)
+[ ] Understand api.ts (how the frontend calls the backend)
+
+
+── PRIORITY 4: THE GATEWAY ──
+
+[ ] Read backend/gateway/README.txt
+[ ] Look at nginx.conf (the routing rules)
+[ ] Understand: URL prefix → which backend service handles it
+
+
+── PRIORITY 5: THE AUTH SERVICE (most important backend service) ──
+
+[ ] Read backend/auth-service/README.txt
+[ ] Look at User.java (the database entity for users)
+[ ] Look at AuthController.java (handles login/register)
+[ ] Look at SecurityConfig.java (which routes are protected)
+[ ] Look at JwtUtil.java (how tokens are created and validated)
+
+
+── PRIORITY 6: OTHER BACKEND SERVICES ──
+
+[ ] Read backend/api-service/README.txt
+[ ] Read backend/transfers-service/README.txt
+[ ] Read backend/savings-service/README.txt
+[ ] Read backend/loans-service/README.txt
+[ ] Read backend/appointments-service/README.txt
+
+
+── PRIORITY 7: THE AI SERVICE ──
+
+[ ] Read backend/ai-service/README.txt
+[ ] Look at main.py (FastAPI endpoints)
+[ ] Look at llm.py (Google Gemini integration)
+[ ] Look at user_context.py (fetching user's bank data)
+
+
+── PRIORITY 8: THE DATABASE ──
+
+[ ] Read database/README.txt
+[ ] Understand that Entity classes = database tables
+[ ] Understand that Repository classes = database queries
+[ ] Look at the dump/restore scripts
+
+
+── PRIORITY 9: DEVOPS ──
+
+[ ] Read docker-compose.yml (understand each service definition)
+[ ] Read Makefile (understand the build/run shortcuts)
+[ ] Try running: make build-all, then make up
+
+
+── THINGS YOU CAN SAFELY IGNORE AT FIRST ──
+
+  • target/ folders (Java build output — auto-generated)
+  • node_modules/ folders (JavaScript dependencies — auto-generated)
+  • .next/ folders (Next.js build cache — auto-generated)
+  • pom.xml files (Java dependency definitions — like a shopping list)
+  • package.json files (JavaScript dependency definitions)
+  • tsconfig.json files (TypeScript configuration)
+  • .dockerignore files (tells Docker which files to skip)
+  • .gitignore files (tells Git which files to skip)
+
+
+================================================================================
+         TIP: Don't try to understand everything at once.
+         Focus on ONE service at a time. Start with auth-service.
+================================================================================

@@ -1,0 +1,91 @@
+================================================================================
+              START HERE — User App (Frontend)
+          Understanding the Client Banking Website
+================================================================================
+
+This is the website that bank CUSTOMERS use. It runs at http://localhost:4001.
+
+WHAT CAN USERS DO HERE?
+  - Log in with their authenticator code and password
+  - View their bank account balance and recent transactions
+  - Transfer money to other people
+  - Create and manage saving plans
+  - Apply for bank loans
+  - Book appointments at bank branches
+  - Chat with an AI financial assistant
+  - Manage their bank cards
+  - Change their profile settings
+
+
+HOW THIS APP IS BUILT:
+================================================================================
+
+  Technology: Next.js 14 (React + TypeScript)
+  Styling: CSS (globals.css) + TailwindCSS
+  Language support: English and French
+
+  The app follows the Next.js "App Router" pattern:
+  - Each page is a folder under src/app/ containing a page.tsx file
+  - Components are reusable UI pieces in src/components/
+  - Contexts provide global state (auth token, language)
+  - lib/api.ts is the HTTP client that talks to the backend
+
+
+FILE-BY-FILE GUIDE (read in this order):
+================================================================================
+
+  STEP 1: src/app/layout.tsx
+    The root layout — wraps EVERY page. Sets up AuthContext,
+    LanguageContext, fonts, and global CSS.
+    → Read this to understand how the app is structured
+
+  STEP 2: src/contexts/AuthContext.tsx
+    Manages user authentication (login, logout, JWT token storage).
+    Every page checks this context to see if the user is logged in.
+    → Read this to understand how authentication works on the frontend
+
+  STEP 3: src/lib/api.ts
+    Contains ALL functions that call the backend API.
+    Examples: fetchAccount(), fetchCards(), createTransfer()
+    Automatically adds the JWT token to every request.
+    → Read this to understand how frontend talks to backend
+
+  STEP 4: src/app/login/page.tsx
+    The login page. Users enter their authenticator code and password.
+    Calls AuthContext's login function, which calls the auth-service.
+    → Read this as your first example of a complete page
+
+  STEP 5: src/app/page.tsx
+    The main dashboard. Shows balance, cards, recent transactions.
+    → Read this to see how data is fetched and displayed
+
+  STEP 6: src/components/layout/Sidebar.tsx
+    The navigation sidebar visible on every page.
+    → Read this to understand the navigation structure
+
+  STEP 7: Pick any other page that interests you!
+    src/app/transfer/page.tsx  — money transfers
+    src/app/saving/page.tsx    — saving plans
+    src/app/credit/page.tsx    — loan applications
+    src/app/trading/page.tsx   — AI chatbot
+
+
+HOW A PAGE WORKS (general pattern):
+================================================================================
+
+  1. page.tsx imports components and the API client
+  2. On load, it calls api.ts functions to fetch data from the backend
+  3. Data is stored in React state (useState)
+  4. The JSX renders the data using components
+  5. User actions (clicks, form submits) call api.ts functions
+  6. The page re-renders with updated data
+
+  Example (transfer page):
+    - Page loads → fetches user's accounts and beneficiaries
+    - User fills in transfer form (amount, recipient)
+    - User clicks "Send" → calls api.createTransfer()
+    - api.ts sends POST /api/user/transfers to the gateway
+    - Gateway forwards to transfers-service
+    - transfers-service processes the transfer
+    - Page refreshes to show the new transaction
+================================================================================

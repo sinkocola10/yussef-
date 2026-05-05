@@ -1,0 +1,55 @@
+================================================================================
+            WHAT TO LEARN FIRST — Frontend
+================================================================================
+
+LEARN THESE CONCEPTS BEFORE READING CODE:
+
+  1. What is HTML? (the structure of a web page)
+  2. What is CSS? (the styling/appearance of a web page)
+  3. What is JavaScript? (the programming language of the web)
+  4. What is TypeScript? (JavaScript with type annotations)
+  5. What is React? (a library for building user interfaces)
+  6. What is Next.js? (a framework built on React for full web apps)
+  7. What is a "component"? (a reusable piece of UI)
+  8. What is "state"? (data that can change and triggers re-renders)
+  9. What is a "context"? (global state shared across components)
+
+READ THESE FILES IN THIS ORDER:
+
+  1. frontend/README.txt (overview of both apps)
+  2. frontend/HOW_FILES_WORK_TOGETHER.txt (how files connect)
+  3. frontend/user-app/START_HERE.txt (step-by-step guide)
+  4. frontend/user-app/src/app/layout.tsx (the root wrapper)
+  5. frontend/user-app/src/contexts/AuthContext.tsx (auth state)
+  6. frontend/user-app/src/lib/api.ts (backend communication)
+  7. frontend/user-app/src/app/login/page.tsx (first page to study)
+  8. frontend/user-app/src/app/page.tsx (the main dashboard)
+  9. frontend/user-app/src/components/layout/Sidebar.tsx (navigation)
+
+WHAT TO IGNORE AT FIRST:
+
+  • node_modules/ folder (auto-installed dependencies — huge, don't open)
+  • .next/ folder (auto-generated build cache)
+  • package.json and package-lock.json (dependency lists)
+  • tsconfig.json (TypeScript configuration)
+  • postcss.config.mjs and eslint.config.mjs (tool configurations)
+  • next.config.ts (Next.js configuration)
+  • Dockerfile and Dockerfile.dev (Docker build files)
+
+RELATIONSHIP BETWEEN HTML, CSS, AND TYPESCRIPT:
+
+  In this project, you won't find separate .html and .css files in the
+  traditional sense. Instead:
+
+  - HTML is written inside .tsx files as "JSX" (HTML-like syntax in TypeScript)
+    Example: <div className="card"><h1>Balance</h1></div>
+
+  - CSS is in globals.css (loaded by layout.tsx) and sometimes inline styles
+    or CSS modules. The className attribute links HTML elements to CSS rules.
+
+  - TypeScript (.tsx files) handles BOTH the structure (JSX/HTML) and the
+    logic (event handlers, data fetching, state management).
+
+  READ ORDER: globals.css first (to understand the visual theme),
+  then layout.tsx (to see how CSS is imported), then any page.tsx.
+================================================================================

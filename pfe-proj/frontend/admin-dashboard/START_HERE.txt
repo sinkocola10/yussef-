@@ -1,0 +1,64 @@
+================================================================================
+            START HERE — Admin Dashboard (Frontend)
+          Understanding the Bank Management Panel
+================================================================================
+
+This is the website that BANK EMPLOYEES use. It runs at http://localhost:4000.
+
+WHAT CAN ADMINS DO HERE?
+  - Log in with admin credentials
+  - View a dashboard with system statistics
+  - Manage customers (create, edit, disable accounts)
+  - Manage workers (other bank employees)
+  - Manage agencies (bank branch offices)
+  - Review and approve/reject loan applications
+  - Manage bank cards (issue, block, update limits)
+  - View and manage all transfers and transactions
+  - View all saving plans
+  - Manage appointments, branches, and services
+  - Make deposits/withdrawals into user accounts
+  - View audit logs of all actions
+  - Change settings
+
+
+HOW THIS APP IS BUILT:
+================================================================================
+
+  Technology: Next.js 14 (React + TypeScript)
+  Same structure as user-app, but with admin-specific pages.
+
+  Key difference: The admin-dashboard has RBAC (Role-Based Access Control).
+  Not all admins see everything — their AdminRole determines which pages
+  they can access (see lib/rbac.ts).
+
+
+FILE-BY-FILE GUIDE (read in this order):
+================================================================================
+
+  STEP 1: src/contexts/AuthContext.tsx
+    Same pattern as user-app. Manages login, JWT token, user profile.
+
+  STEP 2: src/lib/api.ts
+    All API calls. Admin endpoints are prefixed with /admin/ or /api/admin/
+
+  STEP 3: src/lib/rbac.ts
+    Role-Based Access Control. Defines which AdminRole can access which pages.
+    For example: only MANAGE_USERS role can access the users page.
+
+  STEP 4: src/components/auth/AuthGuard.tsx
+    Wraps protected pages. Redirects to login if not authenticated.
+    Checks RBAC permissions before showing the page.
+
+  STEP 5: src/app/login/page.tsx
+    The admin login page.
+
+  STEP 6: src/app/users/page.tsx
+    Example admin page — lists all bank customers with search and filters.
+
+  STEP 7: Explore other pages based on interest!
+
+INTERNATIONALIZATION (i18n):
+  The admin dashboard supports English and French.
+  Translation files: src/locales/en.json and src/locales/fr.json
+  Context: src/contexts/I18nContext.tsx
+================================================================================

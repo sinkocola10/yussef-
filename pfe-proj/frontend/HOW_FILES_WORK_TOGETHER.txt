@@ -1,0 +1,99 @@
+================================================================================
+          HOW FILES WORK TOGETHER — Frontend Apps
+       Understanding the Next.js File Relationships
+================================================================================
+
+Both frontend apps (admin-dashboard and user-app) follow the same structure.
+Understanding one means you understand both.
+
+
+THE LAYERS:
+================================================================================
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Pages (src/app/*/page.tsx)                                  │
+  │  Each page.tsx = one URL route                               │
+  │  Example: src/app/login/page.tsx → /login                   │
+  └──────────────────────┬───────────────────────────────────────┘
+                         │ uses
+  ┌──────────────────────▼───────────────────────────────────────┐
+  │  Components (src/components/)                                │
+  │  Reusable UI pieces (buttons, cards, charts, forms)          │
+  │  Example: Sidebar.tsx, TransferForm.tsx, BalanceChart.tsx     │
+  └──────────────────────┬───────────────────────────────────────┘
+                         │ reads from
+  ┌──────────────────────▼───────────────────────────────────────┐
+  │  Contexts (src/contexts/)                                    │
+  │  Global state shared across all pages                        │
+  │  Example: AuthContext.tsx (JWT token), LanguageContext.tsx    │
+  └──────────────────────┬───────────────────────────────────────┘
+                         │ calls
+  ┌──────────────────────▼───────────────────────────────────────┐
+  │  API Client (src/lib/api.ts)                                 │
+  │  Functions that make HTTP calls to the backend               │
+  │  Example: fetchAccount(), createTransfer()                   │
+  └──────────────────────────────────────────────────────────────┘
+
+
+HOW A PAGE DISPLAYS DATA:
+================================================================================
+
+  Example: The user opens the Dashboard (src/app/page.tsx)
+
+  1. page.tsx runs its useEffect() hook on page load
+  2. It calls api.fetchAccount() from lib/api.ts
+  3. api.ts sends GET http://localhost:8000/api/user/account
+     with the JWT token from AuthContext
+  4. The backend returns JSON: {balance: 5000, rib: "1234...", ...}
+  5. page.tsx stores the data in React state: useState()
+  6. The JSX renders the data using components (BalanceChart, MetricCard)
+  7. User sees their balance on screen!
+
+
+HOW AUTHENTICATION FLOWS:
+================================================================================
+
+  1. User opens /login → login/page.tsx renders the login form
+  2. User enters authenticator code + password, clicks "Login"
+  3. page.tsx calls AuthContext.login(authenticator, password)
+  4. AuthContext calls api.ts → POST /auth/login
+  5. Backend validates credentials, returns JWT token
+  6. AuthContext stores the token in state
+  7. User is redirected to the dashboard
+  8. Every future api.ts call includes: Authorization: Bearer <token>
+  9. If token expires, AuthContext detects it and redirects to /login
+
+
+HOW COMPONENTS ARE REUSED:
+================================================================================
+
+  Sidebar.tsx is imported by layout.tsx, which wraps ALL pages.
+  → Sidebar appears on every page without being repeated in each page.tsx
+
+  AuthGuard.tsx wraps protected pages.
+  → If user is not logged in, they're redirected to /login.
+
+  MetricCard.tsx is used by the dashboard to show balance, saved amount, etc.
+  → Same component, different props (data) for each metric.
+
+
+KEY RELATIONSHIPS:
+================================================================================
+
+  layout.tsx
+    ↓ wraps all pages with
+  AuthContext.tsx + LanguageContext.tsx
+    ↓ provides auth state to
+  AuthGuard.tsx
+    ↓ protects
+  page.tsx (any authenticated page)
+    ↓ uses
+  api.ts (to fetch/send data)
+    ↓ calls
+  Backend Gateway (http://localhost:8000)
+
+  globals.css
+    ↓ provides styles to
+  All components and pages (imported in layout.tsx)
+
+================================================================================

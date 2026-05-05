@@ -1,0 +1,139 @@
+================================================================================
+              HOW FILES WORK TOGETHER
+       Understanding Cross-Folder Relationships
+================================================================================
+
+This file explains how files in DIFFERENT folders depend on each other.
+Understanding these connections is key to understanding the whole project.
+
+
+────────────────────────────────────────────────────────────────────────────
+CONNECTION 1: Frontend ←→ Backend (via HTTP)
+────────────────────────────────────────────────────────────────────────────
+
+  frontend/user-app/src/lib/api.ts
+    ↕ calls HTTP endpoints on ↕
+  backend/gateway/nginx.conf
+    ↕ which forwards to ↕
+  backend/auth-service/  (for /auth/ routes)
+  backend/api-service/   (for /api/user/cards, /api/user/account, etc.)
+  backend/transfers-service/ (for /api/user/transfers, /api/user/transactions)
+  ... and so on for each service
+
+  HOW IT WORKS:
+  - api.ts in the frontend builds URLs like "http://localhost:8000/api/user/account"
+  - The browser sends the request to port 8000 (the Gateway)
+  - nginx.conf has routing rules that match the URL prefix
+  - Nginx forwards the request to the correct backend service
+  - The backend Java controller processes the request
+  - Data flows back the same way
+
+  EXAMPLE:
+    Frontend calls: GET http://localhost:8000/api/user/cards
+    → nginx.conf matches "/api/user/cards" → forwards to tij-api:9000
+    → UserCardsController.java handles the request
+    → CardRepository.java queries the Oracle database
+    → Returns JSON to the frontend
+
+
+────────────────────────────────────────────────────────────────────────────
+CONNECTION 2: Frontend Auth ←→ Backend Auth
+────────────────────────────────────────────────────────────────────────────
+
+  frontend/user-app/src/contexts/AuthContext.tsx
+    ↕ sends login credentials to ↕
+  backend/auth-service/.../controller/AuthController.java
+    ↕ validates against ↕
+  backend/auth-service/.../entity/User.java (database table)
+
+  HOW IT WORKS:
+  - AuthContext.tsx stores the JWT token after login
+  - Every other frontend page reads the token from AuthContext
+  - Every HTTP request includes the token in the "Authorization" header
+  - Every backend service has a JwtAuthFilter.java that validates the token
+  - If the token is invalid or expired, the request is rejected (401 error)
+
+
+────────────────────────────────────────────────────────────────────────────
+CONNECTION 3: Backend Services ←→ Database
+────────────────────────────────────────────────────────────────────────────
+
+  backend/auth-service/.../entity/User.java
+    ↕ maps to database table via JPA (Java Persistence API) ↕
+  Oracle Database (localhost:1521)
+
+  HOW IT WORKS:
+  - Each Java "Entity" class (e.g., User.java, Card.java, Transfer.java)
+    represents ONE table in the Oracle database
+  - The @Entity annotation tells Spring Boot to create/manage the table
+  - Repository classes (e.g., UserRepository.java) provide methods to
+    query the database (findById, findAll, save, delete, etc.)
+  - Spring Boot automatically translates Java method calls into SQL queries
+
+  EXAMPLE:
+    UserRepository.findAll()  →  SELECT * FROM users
+    UserRepository.save(user) →  INSERT INTO users (...) VALUES (...)
+
+
+────────────────────────────────────────────────────────────────────────────
+CONNECTION 4: AI Service ←→ Other Services
+────────────────────────────────────────────────────────────────────────────
+
+  backend/ai-service/user_context.py
+    ↕ fetches user financial data from ↕
+  backend/api-service/ (via HTTP REST call)
+
+  backend/ai-service/auth.py
+    ↕ validates JWT token by calling ↕
+  backend/auth-service/ (via HTTP REST call)
+
+  HOW IT WORKS:
+  - The AI service is the ONLY backend service that calls other services
+  - Before answering a chat message, it fetches the user's account data
+  - It sends the account data to Google Gemini AI as context
+  - Gemini generates a response based on the user's actual financial data
+
+
+────────────────────────────────────────────────────────────────────────────
+CONNECTION 5: docker-compose.yml ←→ Everything
+────────────────────────────────────────────────────────────────────────────
+
+  docker-compose.yml (at project root)
+    ↕ defines how to build and run ↕
+  frontend/admin-dashboard/Dockerfile
+  frontend/user-app/Dockerfile
+  backend/gateway/Dockerfile
+  backend/auth-service/Dockerfile
+  backend/api-service/Dockerfile
+  backend/appointments-service/Dockerfile
+  backend/transfers-service/Dockerfile
+  backend/savings-service/Dockerfile
+  backend/loans-service/Dockerfile
+  backend/ai-service/Dockerfile
+
+  HOW IT WORKS:
+  - docker-compose.yml is the "orchestra conductor"
+  - It tells Docker: "build these images, start these containers, connect them"
+  - Each service's Dockerfile defines how to package that service
+  - Docker creates a virtual network so services can talk to each other
+    using names like "tij-auth:8080" instead of IP addresses
+
+
+────────────────────────────────────────────────────────────────────────────
+CONNECTION 6: Makefile ←→ docker-compose.yml
+────────────────────────────────────────────────────────────────────────────
+
+  Makefile
+    ↕ provides shortcuts for ↕
+  docker-compose.yml + individual Dockerfiles
+
+  "make build-all"  = builds every Docker image one by one
+  "make up"         = runs "docker compose up -d --force-recreate"
+  "make down"       = runs "docker compose down"
+
+
+================================================================================
+         KEY TAKEAWAY: Everything is connected through HTTP requests.
+     The frontend talks to the Gateway, the Gateway talks to the services,
+               the services talk to the database. That's it.
+================================================================================

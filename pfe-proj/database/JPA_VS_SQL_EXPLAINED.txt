@@ -1,0 +1,212 @@
+================================================================================
+          JPA vs SQL — WHAT CHANGED AND WHY
+    Understanding Automatic vs Manual Database Management
+================================================================================
+
+
+================================================================================
+WHAT WAS HAPPENING BEFORE (JPA Automatic Mode)
+================================================================================
+
+  Before this change, each backend service had this setting:
+
+    spring.jpa.hibernate.ddl-auto: update
+
+  This told Hibernate (the JPA implementation inside Spring Boot):
+    "When the application starts, look at all my @Entity Java classes
+     and automatically create or modify database tables to match them."
+
+  So when you wrote this Java code:
+
+    @Entity
+    @Table(name = "users")
+    public class User {
+        @Id
+        private Long id;
+        @Column(length = 100)
+        private String firstName;
+        @Column(length = 255, unique = true)
+        private String email;
+    }
+
+  Hibernate would automatically run something like this behind the scenes:
+
+    CREATE TABLE users (
+        id NUMBER PRIMARY KEY,
+        first_name VARCHAR2(100),
+        email VARCHAR2(255) UNIQUE
+    );
+
+  And if you later added a new field to User.java:
+
+    @Column(length = 50)
+    private String phone;
+
+  Hibernate would automatically run:
+
+    ALTER TABLE users ADD phone VARCHAR2(50);
+
+  You NEVER had to write any SQL. Hibernate did everything.
+
+
+================================================================================
+WHAT HAPPENS NOW (Manual SQL Mode)
+================================================================================
+
+  Now, each backend service has:
+
+    spring.jpa.hibernate.ddl-auto: none
+
+  This tells Hibernate:
+    "Do NOT touch the database structure. Assume all tables already exist.
+     Just use them to read and write data."
+
+  Now, before starting the application for the first time, YOU must:
+
+    1. Open your Oracle database
+    2. Run database/schema.sql     → creates all tables
+    3. Run database/constraints.sql → adds foreign keys
+    4. (Optional) Run database/data.sql → inserts demo data
+    5. THEN start the backend services
+
+  If you add a new field to a Java entity, you must ALSO:
+    1. Add the column to the entity class (Java code)
+    2. Write an ALTER TABLE statement (SQL)
+    3. Run the SQL on your database
+    4. THEN restart the service
+
+
+================================================================================
+WHY WAS THIS CHANGE MADE?
+================================================================================
+
+  1. LEARNING: Writing SQL teaches you how databases actually work.
+     With ddl-auto: update, you never see or write SQL — which means
+     you don't really understand what's happening in the database.
+
+  2. CONTROL: Manual SQL gives you complete control over:
+     - Column data types (VARCHAR2(100) vs VARCHAR2(255))
+     - Default values
+     - Constraints (NOT NULL, UNIQUE, CHECK)
+     - Indexes for performance
+     - The exact order tables are created
+
+  3. PROFESSIONAL PRACTICE: In real companies, nobody uses
+     ddl-auto: update in production. It's considered dangerous because:
+     - It can accidentally modify tables with millions of rows
+     - It can't handle complex migrations (rename column, split table)
+     - There's no audit trail of what changed
+
+  4. DOCUMENTATION: The SQL files serve as documentation of the
+     database structure. Anyone can read schema.sql and understand
+     every table, column, and relationship without looking at Java code.
+
+
+================================================================================
+COMPARISON TABLE
+================================================================================
+
+  Feature                    | JPA Auto (Before)     | Manual SQL (Now)
+  ──────────────────────────|──────────────────────|─────────────────────
+  Who creates tables?        | Hibernate (automatic)  | You (run schema.sql)
+  SQL knowledge needed?      | No                     | Yes
+  Control over structure?    | Limited                | Full control
+  Risk in production?        | Higher                 | Lower
+  Speed of development?      | Faster (no SQL needed) | Slower (write SQL)
+  Learning value?            | Low                    | High
+  Used in real companies?    | Dev/testing only       | Yes (with tools)
+  Database documentation?    | No (hidden in Java)    | Yes (SQL files)
+  Can rename columns?        | No (Hibernate can't)   | Yes
+  Can rollback changes?      | No                     | Yes (drop + recreate)
+
+
+================================================================================
+WHAT STAYED THE SAME
+================================================================================
+
+  ✅ All @Entity classes are still there (User.java, Card.java, etc.)
+  ✅ All @Repository interfaces still work (UserRepository.java, etc.)
+  ✅ All business logic is untouched
+  ✅ All API endpoints work the same way
+  ✅ The DataInitializer classes still seed demo data on first startup
+
+  The ONLY things that changed:
+  1. ddl-auto changed from "update" to "none" in 6 application.yml files
+  2. Three new SQL files were created: schema.sql, constraints.sql, data.sql
+  3. You now run the SQL scripts manually before first startup
+
+
+================================================================================
+THE THREE SQL FILES EXPLAINED
+================================================================================
+
+  schema.sql
+    WHAT:  Creates all 14 tables and 14 sequences
+    WHEN:  Run first, on a fresh database
+    WHY:   Tables must exist before the application can read/write data
+
+  constraints.sql
+    WHAT:  Adds 16 foreign keys and 16 performance indexes
+    WHEN:  Run second, after schema.sql
+    WHY:   Foreign keys enforce data integrity (e.g., a card's user_id
+           must point to a real user). Indexes speed up queries.
+
+  data.sql
+    WHAT:  Inserts demo data (roles, agencies, branches, service types)
+    WHEN:  Run third (optional)
+    WHY:   Gives you some data to work with immediately. Users are
+           created by the DataInitializer on first startup.
+
+
+================================================================================
+ANALOGY: Building a House
+================================================================================
+
+  JPA Auto (Before):
+    You tell the architect: "I want a bedroom, a kitchen, and a bathroom."
+    The architect designs and builds everything automatically.
+    You don't see the blueprints. You don't know the exact dimensions.
+    If something is wrong, it's hard to fix because you didn't build it.
+
+  Manual SQL (Now):
+    You draw the blueprints yourself (schema.sql).
+    You specify every wall, every door, every window.
+    You know exactly how your house is built.
+    If something needs to change, you modify the blueprints and rebuild.
+
+  Both approaches give you a house. But with manual SQL, YOU understand
+  how it was built — and that knowledge is invaluable.
+
+
+================================================================================
+GLOSSARY
+================================================================================
+
+  DDL    = Data Definition Language — SQL commands that define structure:
+           CREATE TABLE, ALTER TABLE, DROP TABLE
+
+  DML    = Data Manipulation Language — SQL commands that modify data:
+           INSERT, UPDATE, DELETE, SELECT
+
+  JPA    = Java Persistence API — a specification for mapping Java objects
+           to database tables
+
+  Hibernate = The most popular implementation of JPA. It translates
+              Java operations into SQL queries automatically.
+
+  ORM    = Object-Relational Mapping — the technique of mapping programming
+           language objects (Java classes) to database tables
+
+  Schema = The structure of a database — all tables, columns, types,
+           and relationships
+
+  Sequence = An Oracle object that generates unique auto-incrementing numbers
+             (used for primary key IDs)
+
+  Foreign Key = A column that references the primary key of another table,
+                creating a relationship between them
+
+  Index  = A database structure that speeds up queries on specific columns
+           (like a book's index helps you find topics faster)
+
+================================================================================

@@ -1,0 +1,32 @@
+================================================================================
+            WHAT TO LEARN FIRST — Backend
+================================================================================
+
+LEARN THESE CONCEPTS BEFORE READING CODE:
+
+  1. What is HTTP? (GET, POST, PUT, DELETE methods)
+  2. What is REST? (a style of designing APIs using HTTP)
+  3. What is JSON? (the data format used in API requests/responses)
+  4. What is a JWT token? (how authentication works without sessions)
+  5. What is Spring Boot? (a Java framework that simplifies web development)
+
+READ THESE FILES IN THIS ORDER:
+
+  1. backend/README.txt (overview of all services)
+  2. backend/HOW_FILES_WORK_TOGETHER.txt (the architecture pattern)
+  3. backend/gateway/README.txt (understand routing first)
+  4. backend/gateway/nginx.conf (see the actual routing rules)
+  5. backend/auth-service/README.txt (the most important service)
+  6. backend/auth-service/.../entity/User.java (a database table in code)
+  7. backend/auth-service/.../controller/AuthController.java (handles login)
+  8. backend/auth-service/.../security/JwtUtil.java (JWT token logic)
+  9. backend/auth-service/.../config/SecurityConfig.java (route protection)
+  10. Any other service's README.txt (they all follow the same pattern)
+
+WHAT TO IGNORE AT FIRST:
+
+  • target/ folder (auto-generated Java build output)
+  • pom.xml (dependency list — not important for understanding logic)
+  • CorsConfig.java and CorsFilter.java (browser security — advanced topic)
+  • application.yml (configuration — just know it sets port, DB URL, JWT secret)
+================================================================================

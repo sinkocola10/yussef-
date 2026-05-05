@@ -1,0 +1,188 @@
+================================================================================
+              HOW TO SETUP THE DATABASE
+          Step-by-Step Guide for Oracle 19c
+================================================================================
+
+This guide explains how to create all database tables from scratch using
+the SQL scripts provided in this folder.
+
+WHEN DO YOU NEED TO DO THIS?
+  - First time setting up the project on a new machine
+  - After a fresh Oracle installation
+  - If you dropped (deleted) the database tables
+  - If you're setting up a second environment (e.g., a teammate's PC)
+
+
+================================================================================
+PREREQUISITES
+================================================================================
+
+  Before you begin, make sure you have:
+
+  1. Oracle Database 19c installed and running on your machine
+     (listening on port 1521)
+
+  2. A tool to run SQL scripts. Choose one:
+     a) Oracle SQL Developer (graphical, recommended for beginners)
+     b) SQL*Plus (command line, comes with Oracle installation)
+     c) Any SQL client that supports Oracle (e.g., DBeaver)
+
+  3. The database connection details:
+     - Host:     localhost
+     - Port:     1521
+     - Service:  orcl
+     - Username: system
+     - Password: Jjk12061206 (or whatever you set in .env)
+
+
+================================================================================
+OPTION A: Using Oracle SQL Developer (Graphical Interface)
+================================================================================
+
+  STEP 1: Open Oracle SQL Developer
+
+  STEP 2: Create a new connection
+    Click the green "+" icon in the Connections panel.
+    Fill in:
+      Connection Name: TIJ-Banking
+      Username:        system
+      Password:        Jjk12061206
+      Hostname:        localhost
+      Port:            1521
+      Service Name:    orcl
+    Click "Test" to verify → should say "Success"
+    Click "Connect"
+
+  STEP 3: Run schema.sql (creates all tables)
+    Click: File → Open → navigate to database/schema.sql
+    The SQL script will open in a new tab.
+    Click the "Run Script" button (or press F5).
+    Wait for all statements to complete.
+    You should see "14 sequences created" and "14 tables created".
+
+  STEP 4: Run constraints.sql (adds foreign keys and indexes)
+    Click: File → Open → navigate to database/constraints.sql
+    Click "Run Script" (F5).
+    You should see "16 foreign keys added" and "16 indexes created".
+
+  STEP 5: (Optional) Run data.sql (inserts demo data)
+    Click: File → Open → navigate to database/data.sql
+    Click "Run Script" (F5).
+    This inserts roles, agencies, branches, and services.
+    Note: User accounts are created by the backend's DataInitializer
+    on first startup, so you don't need to insert users manually.
+
+  STEP 6: Verify the tables were created
+    In the Connections panel, expand your connection → Tables.
+    You should see all 14 tables listed:
+      AGENCIES, APPOINTMENTS, AUDIT_LOGS, BRANCHES, CARDS,
+      ACCOUNT_TRANSACTIONS, LOAN_APPLICATIONS, LOAN_DOCUMENTS,
+      ROLES, SAVING_CONTRIBUTIONS, SAVING_PLANS, SERVICES,
+      TRANSFERS, USERS, USER_ACCOUNTS
+
+  DONE! You can now start the backend services with: make up
+
+
+================================================================================
+OPTION B: Using SQL*Plus (Command Line)
+================================================================================
+
+  STEP 1: Open a terminal / command prompt
+
+  STEP 2: Connect to Oracle
+    sqlplus system/Jjk12061206@//localhost:1521/orcl
+
+  STEP 3: Run the scripts in order
+    @C:\path\to\project\database\schema.sql
+    @C:\path\to\project\database\constraints.sql
+    @C:\path\to\project\database\data.sql
+
+  Replace the path with the actual path to your project.
+
+  STEP 4: Verify
+    SELECT table_name FROM user_tables ORDER BY table_name;
+    You should see 14 tables listed.
+
+
+================================================================================
+EXECUTION ORDER (IMPORTANT!)
+================================================================================
+
+  You MUST run the scripts in this exact order:
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │  1. schema.sql       → Creates all tables and sequences     │
+  │  2. constraints.sql  → Adds foreign keys and indexes        │
+  │  3. data.sql         → (Optional) Inserts demo data         │
+  └─────────────────────────────────────────────────────────────┘
+
+  Why this order?
+  - constraints.sql references tables that must already exist
+  - data.sql inserts rows that depend on foreign key constraints
+
+  If you run them out of order, you will get errors like:
+  "ORA-00942: table or table view does not exist"
+
+
+================================================================================
+HOW TO START FRESH (DROP EVERYTHING)
+================================================================================
+
+  If you need to delete all tables and start over, run this SQL:
+
+  -- Drop tables (in reverse dependency order)
+  DROP TABLE loan_documents CASCADE CONSTRAINTS;
+  DROP TABLE loan_applications CASCADE CONSTRAINTS;
+  DROP TABLE appointments CASCADE CONSTRAINTS;
+  DROP TABLE saving_contributions CASCADE CONSTRAINTS;
+  DROP TABLE saving_plans CASCADE CONSTRAINTS;
+  DROP TABLE transfers CASCADE CONSTRAINTS;
+  DROP TABLE account_transactions CASCADE CONSTRAINTS;
+  DROP TABLE cards CASCADE CONSTRAINTS;
+  DROP TABLE user_accounts CASCADE CONSTRAINTS;
+  DROP TABLE audit_logs CASCADE CONSTRAINTS;
+  DROP TABLE users CASCADE CONSTRAINTS;
+  DROP TABLE services CASCADE CONSTRAINTS;
+  DROP TABLE branches CASCADE CONSTRAINTS;
+  DROP TABLE agencies CASCADE CONSTRAINTS;
+  DROP TABLE roles CASCADE CONSTRAINTS;
+
+  -- Drop sequences
+  DROP SEQUENCE roles_seq;
+  DROP SEQUENCE agencies_seq;
+  DROP SEQUENCE users_seq;
+  DROP SEQUENCE audit_logs_seq;
+  DROP SEQUENCE cards_seq;
+  DROP SEQUENCE account_tx_seq;
+  DROP SEQUENCE transfers_seq;
+  DROP SEQUENCE saving_plans_seq;
+  DROP SEQUENCE saving_contributions_seq;
+  DROP SEQUENCE branches_seq;
+  DROP SEQUENCE services_seq;
+  DROP SEQUENCE appointments_seq;
+  DROP SEQUENCE loan_app_seq;
+  DROP SEQUENCE loan_doc_seq;
+
+  Then re-run schema.sql → constraints.sql → data.sql.
+
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+  ERROR: "ORA-00955: name is already used by an existing object"
+    → The table or sequence already exists. Either drop it first,
+      or skip the CREATE statement.
+
+  ERROR: "ORA-00942: table or table view does not exist"
+    → You ran constraints.sql before schema.sql.
+      Run schema.sql first.
+
+  ERROR: "ORA-02291: integrity constraint violated - parent key not found"
+    → You ran data.sql before constraints.sql, or you're inserting
+      a row that references a non-existent parent record.
+
+  ERROR: "ORA-01017: invalid username/password"
+    → Check your password. Default is Jjk12061206 (from .env file).
+
+================================================================================

@@ -1,0 +1,353 @@
+================================================================================
+                    PROJECT GUIDE — TIJ BANKING PLATFORM
+                    Complete Beginner's Guide (A to Z)
+================================================================================
+
+Welcome! This file is your MASTER GUIDE to understanding the entire project.
+Read this FIRST before opening any code. Take your time — everything is
+explained step by step.
+
+
+================================================================================
+SECTION 1 — WHAT IS THIS PROJECT?
+================================================================================
+
+This is a digital banking web application that simulates the internet banking
+system for "Attijari Bank" (a real bank in Tunisia). It allows:
+
+  • Clients (regular users):
+    - Log in and see their bank accounts and balances
+    - Transfer money to other people
+    - View transaction history
+    - Apply for bank loans
+    - Create saving plans
+    - Book appointments at bank branches
+    - Chat with an AI assistant about their finances
+    - Manage their bank cards
+
+  • Administrators (bank employees):
+    - Manage all user accounts
+    - Approve or reject loan applications
+    - Manage bank branches, agencies, and services
+    - View audit logs of all activity
+    - Manage cards, transfers, and saving plans
+
+Think of it like a complete online bank — with TWO websites:
+  1. One for the customer (the "User App")
+  2. One for the bank employee (the "Admin Dashboard")
+
+
+================================================================================
+SECTION 2 — THE THREE MAIN FOLDERS (START HERE)
+================================================================================
+
+The project is organized into THREE simple folders. Each one handles a
+different "layer" of the application:
+
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │  frontend/     → What users SEE (the websites/interfaces)           │
+  │  backend/      → What PROCESSES the data (the server logic)         │
+  │  database/     → Where data is STORED (the database)                │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+If you imagine a restaurant:
+  - frontend = the dining room (what the customer sees and interacts with)
+  - backend  = the kitchen (where orders are processed and food is prepared)
+  - database = the pantry/storage (where all ingredients are kept)
+
+
+================================================================================
+SECTION 3 — OVERALL ARCHITECTURE (HOW EVERYTHING CONNECTS)
+================================================================================
+
+Here is how data flows through the system when a user does something
+(for example, "show me my bank balance"):
+
+  Step 1: User opens the website in a browser
+          (frontend/user-app)
+
+  Step 2: User clicks "View Balance"
+          The frontend sends an HTTP request to the Gateway
+
+  Step 3: The Gateway (backend/gateway) receives the request and decides
+          which backend service should handle it.
+          "Oh, this is about account data → send to api-service"
+
+  Step 4: The api-service (backend/api-service) receives the request,
+          checks the user's security token (JWT), then queries the
+          Oracle database for the balance.
+
+  Step 5: The database returns the data to the api-service.
+
+  Step 6: The api-service sends the data back through the Gateway.
+
+  Step 7: The frontend receives the data and displays it on screen.
+
+  Simple chain:  BROWSER → GATEWAY → SERVICE → DATABASE → SERVICE → GATEWAY → BROWSER
+
+  ┌──────────┐     ┌─────────┐     ┌───────────┐     ┌──────────┐
+  │ Browser  │────>│ Gateway │────>│ Backend   │────>│ Oracle   │
+  │ (React/  │<────│ (Nginx) │<────│ Service   │<────│ Database │
+  │  Next.js)│     │ :8000   │     │ (Java/    │     │ :1521    │
+  │          │     │         │     │  Python)  │     │          │
+  └──────────┘     └─────────┘     └───────────┘     └──────────┘
+
+
+================================================================================
+SECTION 4 — THE FRONTEND (What Users See)
+================================================================================
+
+Location: frontend/
+
+The frontend contains TWO separate websites:
+
+  frontend/
+  ├── admin-dashboard/   → Website for bank employees (administrators)
+  └── user-app/          → Website for bank customers (regular users)
+
+Both are built with Next.js (a popular JavaScript/TypeScript web framework).
+They run in the browser and communicate with the backend via HTTP requests.
+
+  • admin-dashboard: Opens at http://localhost:4000
+    15+ pages: user management, loans, cards, transfers, audit logs, etc.
+
+  • user-app: Opens at http://localhost:4001
+    12+ pages: dashboard, transfers, savings, loans, AI chatbot, etc.
+
+WHAT TO UNDERSTAND FIRST:
+  1. Both frontends call the SAME backend gateway (http://localhost:8000)
+  2. They do NOT talk to each other
+  3. They use JWT tokens for authentication (sent in every request)
+  4. They are built with React/Next.js and TypeScript
+
+
+================================================================================
+SECTION 5 — THE BACKEND (The Server Logic)
+================================================================================
+
+Location: backend/
+
+The backend uses a "microservices" architecture. Instead of one big server,
+the logic is split into SEVEN small servers, each handling one specific task.
+Plus an Nginx gateway that routes traffic to the right service.
+
+  backend/
+  ├── gateway/              → Traffic router (Nginx reverse proxy)
+  ├── auth-service/         → Login, registration, user management
+  ├── api-service/          → Bank accounts, cards, user data aggregation
+  ├── appointments-service/ → Appointment booking, branches, services
+  ├── transfers-service/    → Money transfers, transactions, beneficiaries
+  ├── savings-service/      → Saving plans, auto-debit scheduling
+  ├── loans-service/        → Loan applications, document management
+  └── ai-service/           → AI chatbot (powered by Google Gemini)
+
+WHY MICROSERVICES?
+  Instead of one huge server that does everything, we split the work:
+  - If the loan service crashes, transfers still work
+  - Each team can work on their service independently
+  - Each service can be updated without touching the others
+
+HOW THEY COMMUNICATE:
+  - They do NOT call each other directly (except ai-service)
+  - All traffic goes through the Gateway (Nginx)
+  - The browser calls the Gateway, the Gateway forwards to the right service
+
+TECHNOLOGIES:
+  - 6 services use Java + Spring Boot (a popular Java web framework)
+  - 1 service (ai-service) uses Python + FastAPI
+  - The Gateway uses Nginx (a web server / reverse proxy)
+
+
+================================================================================
+SECTION 6 — THE DATABASE (Data Storage)
+================================================================================
+
+Location: database/
+
+The database is Oracle 19c — a powerful relational database. It runs
+directly on your computer (not in Docker) at port 1521.
+
+  database/
+  ├── dumps/               → Backup files (.dmp) of the database
+  ├── migrations/          → SQL scripts to modify database structure
+  ├── test-scripts/        → Scripts to test all API routes
+  ├── db-dump.ps1          → Export database (Windows PowerShell)
+  ├── db-dump.sh           → Export database (Linux/Mac bash)
+  ├── db-restore.ps1       → Import database (Windows PowerShell)
+  └── db-restore.sh        → Import database (Linux/Mac bash)
+
+IMPORTANT: All backend services connect to the SAME database.
+Each service manages its own tables, but they share the same Oracle schema.
+
+
+================================================================================
+SECTION 7 — SECURITY (How Authentication Works)
+================================================================================
+
+The project uses JWT (JSON Web Tokens) for security:
+
+  1. User enters username + password on the login page (frontend)
+  2. The auth-service validates the credentials against the database
+  3. If valid, auth-service creates a JWT token and sends it back
+  4. The frontend stores this token and sends it with EVERY future request
+  5. Each backend service validates the token before processing requests
+
+Token flow:
+  LOGIN → auth-service creates token → frontend stores token →
+  all future requests include token → backend validates token
+
+Role-Based Access Control (RBAC):
+  - Regular users have role: ROLE_USER
+  - Bank employees have role: ROLE_ADMIN or ROLE_WORKER
+  - Admin roles have granular permissions (e.g., MANAGE_USERS, MANAGE_LOANS)
+
+
+================================================================================
+SECTION 8 — PORT MAPPING (Which service runs where)
+================================================================================
+
+  Service                  Internal Port    External Port    URL
+  ─────────────────────    ─────────────    ─────────────    ──────────────────
+  Gateway (Nginx)          80               8000             localhost:8000
+  Auth Service             8080             (via gateway)    localhost:8000/auth/
+  API Service              9000             (via gateway)    localhost:8000/api/
+  Appointments Service     9001             (via gateway)    localhost:8000/api/
+  Transfers Service        9002             (via gateway)    localhost:8000/api/
+  Savings Service          9003             (via gateway)    localhost:8000/api/
+  Loans Service            9004             (via gateway)    localhost:8000/api/
+  AI Service               8000             (via gateway)    localhost:8000/ai/
+  Admin Dashboard          3000             4000             localhost:4000
+  User App                 3000             4001             localhost:4001
+  Oracle Database          1521             1521             localhost:1521
+
+
+================================================================================
+SECTION 9 — HOW TO RUN THE PROJECT
+================================================================================
+
+Prerequisites:
+  - Docker Desktop installed and running
+  - Oracle 19c installed on your machine (listening on port 1521)
+  - GNU Make (comes with Git for Windows)
+
+Steps:
+  1. Open a terminal in the project root (pfe-proj/ folder)
+
+  2. Build all Docker images:
+     make build-all
+
+  3. Start all services:
+     make up
+
+  4. (Optional) Restore the database from a dump:
+     .\database\db-restore.ps1
+
+  5. Access the applications:
+     Admin Dashboard: http://localhost:4000
+     User App:        http://localhost:4001
+     API Gateway:     http://localhost:8000
+
+  6. To stop everything:
+     make down
+
+
+================================================================================
+SECTION 10 — LEARNING PATH (What to Read in What Order)
+================================================================================
+
+If you want to understand this project step by step, follow this order:
+
+  ── PHASE 1: Understand the big picture ──
+  ✅ Read this file (PROJECT_GUIDE.txt) — you're doing it now!
+  ✅ Read START_HERE.txt (in the project root)
+  ✅ Read HOW_FILES_WORK_TOGETHER.txt (in the project root)
+
+  ── PHASE 2: Understand the Frontend ──
+  📖 Read frontend/README.txt
+  📖 Read frontend/user-app/START_HERE.txt
+  📖 Look at frontend/user-app/src/app/login/page.tsx (the login page)
+  📖 Look at frontend/user-app/src/contexts/AuthContext.tsx (auth logic)
+  📖 Look at frontend/user-app/src/lib/api.ts (how it calls the backend)
+
+  ── PHASE 3: Understand the Backend ──
+  📖 Read backend/README.txt
+  📖 Read backend/gateway/README.txt (understand routing first)
+  📖 Read backend/auth-service/README.txt (understand auth)
+  📖 Look at backend/auth-service/.../controller/AuthController.java
+  📖 Look at backend/auth-service/.../entity/User.java
+
+  ── PHASE 4: Understand the Database ──
+  📖 Read database/README.txt
+  📖 Look at any entity file (e.g., User.java) — entities = database tables
+
+  ── PHASE 5: Understand the AI service ──
+  📖 Read backend/ai-service/README.txt
+  📖 Look at backend/ai-service/main.py (the entry point)
+
+  ── PHASE 6: Understand DevOps ──
+  📖 Look at docker-compose.yml (how services are orchestrated)
+  📖 Look at Makefile (build/run shortcuts)
+
+
+================================================================================
+SECTION 11 — CONFIGURATION FILES AT THE ROOT
+================================================================================
+
+  docker-compose.yml   (orchestrates all Docker containers)
+  Makefile             (build and run shortcuts: make build-all, make up, etc.)
+  .env                 (secret keys and API tokens — never commit to Git!)
+  .env.example         (template showing what .env should contain)
+  README.md            (original project readme)
+  PROJECT_GUIDE.txt    (this file — the master guide)
+  START_HERE.txt       (quick orientation for absolute beginners)
+  HOW_FILES_WORK_TOGETHER.txt  (explains cross-file relationships)
+  WHAT_TO_LEARN_FIRST.txt      (prioritized learning checklist)
+
+
+================================================================================
+SECTION 12 — GLOSSARY OF TERMS
+================================================================================
+
+  API         = Application Programming Interface — a way for programs to
+                talk to each other over the internet (using HTTP requests)
+
+  Backend     = Server-side code that processes data and business logic
+
+  CORS        = Cross-Origin Resource Sharing — browser security that controls
+                which websites can call which servers
+
+  Docker      = A tool that packages applications into "containers" so they
+                run the same way everywhere
+
+  Frontend    = Client-side code that runs in the browser (what users see)
+
+  Gateway     = A single entry point that routes requests to the right service
+
+  HTTP        = The protocol used by web browsers and servers to communicate
+
+  JPA         = Java Persistence API — maps Java classes to database tables
+
+  JWT         = JSON Web Token — a secure way to prove "who you are" without
+                sending your password with every request
+
+  Microservice = A small, independent server that handles one specific task
+
+  Next.js     = A React-based framework for building web applications
+
+  Nginx       = A high-performance web server often used as a reverse proxy
+
+  Oracle      = A powerful relational database management system
+
+  REST        = A standard way to design APIs using HTTP methods (GET, POST, etc.)
+
+  Spring Boot = A Java framework for building web applications quickly
+
+  TypeScript  = A typed version of JavaScript used in the frontends
+
+
+================================================================================
+                          END OF PROJECT GUIDE
+     For questions, refer to the README.txt files inside each folder.
+================================================================================
